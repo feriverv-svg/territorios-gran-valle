@@ -1,1 +1,314 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Territorios Gran Valle</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>:root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--primary:#2563eb}*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text)}.container{width:min(900px,92%);margin:auto;padding:60px 0}.hero{text-align:center;margin-bottom:40px}.logo{width:70px;height:70px;margin:auto auto 20px;border-radius:20px;background:linear-gradient(135deg,#2563eb,#3b82f6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px}.hero h1{font-size:2.5rem;margin-bottom:10px}.hero p{color:var(--muted)}.search-box{background:#fff;border:1px solid var(--border);border-radius:18px;padding:12px;display:flex}.search-box input{flex:1;border:none;outline:none;font-size:18px;padding:10px}.results{margin-top:24px;display:grid;gap:12px}.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px}.badge{display:inline-flex;background:#dbeafe;color:#1e40af;padding:6px 12px;border-radius:999px;font-size:.9rem;font-weight:600;margin-bottom:12px}.card p{color:var(--muted);margin:10px 0 20px}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{text-decoration:none;border:none;cursor:pointer;border-radius:12px;padding:12px 18px;font-weight:600}.btn-primary{background:var(--primary);color:#fff}.btn-secondary{background:#f1f5f9;color:#334155}.empty{text-align:center;color:var(--muted);margin-top:40px}</style></head><body><div class="container"><section class="hero"><div class="logo">📍</div><h1>Territorios Gran Valle</h1><p>Encuentra rápidamente cualquier territorio y accede al mapa.</p></section><div class="search-box"><input id="searchInput" type="text" placeholder="Buscar territorio... (Ej: 12-A, 25-B, E3)"></div><div id="results" class="results"></div></div><script>const MAP_URL='https://www.google.com/maps/d/viewer?mid=1_SDhAlZmbrdKYAlbK-LhJf7bbfuMdZA';const territorios=['1-A','1-B','2-A','2-B','12-A','12-B','25-A','25-B','45-A','45-B','76-A','76-B','E1','E2','E3','E4','E5'];const input=document.getElementById('searchInput'),results=document.getElementById('results');function render(l){if(!l.length){results.innerHTML='<div class="empty">No se encontraron territorios.</div>';return;}results.innerHTML=l.map(c=>`<div class="card"><div class="badge">Territorio</div><h3>${c}</h3><p>Consulta la ubicación y la información asociada.</p><div class="actions"><a class="btn btn-primary" href="${MAP_URL}" target="_blank">Ver mapa</a><button class="btn btn-secondary" onclick="compartir('${c}')">Compartir</button></div></div>`).join('')}function compartir(c){const e=location.origin+location.pathname+'?territorio='+encodeURIComponent(c);navigator.clipboard.writeText(e);alert('Enlace copiado: '+e)}input.addEventListener('input',()=>render(territorios.filter(t=>t.toLowerCase().includes(input.value.toLowerCase()))));render(territorios);</script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Territorios Gran Valle</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+:root{
+    --primary:#2563eb;
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --border:#e2e8f0;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    height:100vh;
+}
+
+header{
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    padding:20px;
+    text-align:center;
+}
+
+header h1{
+    font-size:28px;
+}
+
+header p{
+    color:#64748b;
+}
+
+.layout{
+    display:flex;
+    height:calc(100vh - 86px);
+}
+
+.sidebar{
+    width:360px;
+    background:white;
+    overflow-y:auto;
+    border-right:1px solid var(--border);
+    padding:20px;
+}
+
+.sidebar h2{
+    margin-bottom:12px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+    margin-bottom:20px;
+}
+
+.btn{
+    border:none;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border-radius:10px;
+    padding:12px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.btn:hover{
+    background:#2563eb;
+    color:white;
+}
+
+.btn.active{
+    background:#2563eb;
+    color:white;
+}
+
+.info{
+    margin-top:20px;
+    background:#f8fafc;
+    padding:12px;
+    border-radius:10px;
+}
+
+#map{
+    flex:1;
+}
+
+@media(max-width:900px){
+
+    .layout{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+        height:320px;
+        border-right:none;
+        border-bottom:1px solid var(--border);
+    }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Territorios Gran Valle</h1>
+    <p>Seleccione un territorio</p>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <h2>Territorios</h2>
+
+        <div id="territorios" class="grid"></div>
+
+        <h2>Empresas</h2>
+
+        <div id="empresas" class="grid"></div>
+
+        <div class="info" id="info">
+            Seleccione un territorio para visualizarlo.
+        </div>
+
+    </aside>
+
+    <div id="map"></div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map');
+
+L.tileLayer(
+'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenStreetMap'
+}).addTo(map);
+
+map.setView([-33.325,-70.735],13);
+
+const territoriosUI =
+document.getElementById("territorios");
+
+const empresasUI =
+document.getElementById("empresas");
+
+const info =
+document.getElementById("info");
+
+let geojsonData;
+let capaActiva;
+
+const grupos = {};
+const empresas = {};
+
+for(let i=1;i<=76;i++){
+
+    const b=document.createElement("button");
+
+    b.textContent=i;
+    b.className="btn";
+
+    b.onclick=()=>mostrarTerritorio(i);
+
+    territoriosUI.appendChild(b);
+}
+
+["E1","E2","E3","E4","E5"].forEach(e=>{
+
+    const b=document.createElement("button");
+
+    b.textContent=e;
+    b.className="btn";
+
+    b.onclick=()=>mostrarEmpresa(e);
+
+    empresasUI.appendChild(b);
+
+});
+
+fetch("territorios.geojson")
+.then(r=>r.json())
+.then(data=>{
+
+    geojsonData=data;
+
+    data.features.forEach(f=>{
+
+        const nombre=f.properties.name;
+
+        const m1=
+        nombre.match(/Territorio\s+(\d+)-/i);
+
+        if(m1){
+
+            const n=m1[1];
+
+            if(!grupos[n]){
+
+                grupos[n]=[];
+
+            }
+
+            grupos[n].push(f);
+        }
+
+        const m2=
+        nombre.match(/Zona\s+(E\d+)/i);
+
+        if(m2){
+
+            empresas[m2[1]] = f;
+        }
+
+    });
+
+});
+
+function limpiarCapa(){
+
+    if(capaActiva){
+
+        map.removeLayer(capaActiva);
+
+    }
+}
+
+function mostrarTerritorio(numero){
+
+    limpiarCapa();
+
+    const datos=grupos[numero];
+
+    if(!datos) return;
+
+    capaActiva=L.geoJSON(
+        {
+          type:"FeatureCollection",
+          features:datos
+        },
+        {
+            style:{
+                color:"#2563eb",
+                weight:4,
+                fillOpacity:.25
+            }
+        }
+    ).addTo(map);
+
+    map.fitBounds(
+        capaActiva.getBounds(),
+        {padding:[40,40]}
+    );
+
+    info.innerHTML=
+      "<strong>Territorio "+
+      numero+
+      "</strong><br>Incluye todos los subterritorios.";
+}
+
+function mostrarEmpresa(codigo){
+
+    limpiarCapa();
+
+    const dato=empresas[codigo];
+
+    if(!dato) return;
+
+    capaActiva=L.geoJSON(
+        dato,
+        {
+          style:{
+            color:"#ea580c",
+            weight:4,
+            fillOpacity:.25
+          }
+        }
+    ).addTo(map);
+
+    map.fitBounds(
+        capaActiva.getBounds(),
+        {padding:[40,40]}
+    );
+
+    info.innerHTML=
+        "<strong>"+codigo+
+        "</strong><br>Zona de Empresas";
+}
+
+</script>
+
+</body>
+</html>
