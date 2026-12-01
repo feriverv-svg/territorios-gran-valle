@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
 <title>Territorios Gran Valle</title>
 
@@ -30,7 +30,8 @@ body{
     font-family:Arial,Helvetica,sans-serif;
     background:var(--bg);
     color:var(--text);
-    height:100vh;
+    min-height:100dvh;
+    height:100dvh;
     overflow:hidden;
 }
 
@@ -98,7 +99,7 @@ header p{
 
 .layout{
     display:flex;
-    height:calc(100vh - 66px);
+    height:calc(100dvh - 66px);
 }
 
 .sidebar{
@@ -420,15 +421,36 @@ header p{
 
 @media(max-width:900px){
     header{
-        padding:10px 12px;
+        padding:8px 10px;
+        padding-top:calc(8px + env(safe-area-inset-top));
+        gap:6px;
+        flex-wrap:wrap;
+    }
+
+    .header-titles{
+        flex:1 1 auto;
+        min-width:0;
     }
 
     header h1{
-        font-size:18px;
+        font-size:15px;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
     }
 
     header p{
         display:none;
+    }
+
+    .header-actions{
+        gap:5px;
+        flex-shrink:0;
+    }
+
+    .pill-btn{
+        padding:6px 10px;
+        font-size:11px;
     }
 
     .mobile-toggle{
@@ -438,31 +460,50 @@ header p{
 
     .layout{
         flex-direction:column;
-        height:calc(100vh - 52px);
+        height:calc(100dvh - 46px - env(safe-area-inset-top));
     }
 
     .sidebar{
         width:100%;
-        height:48vh;
-        min-height:240px;
+        height:44dvh;
+        min-height:190px;
+        max-height:52dvh;
         border-right:none;
         border-bottom:1px solid var(--border);
-        padding:12px;
+        padding:10px;
         transition:height 0.2s ease, padding 0.2s ease;
     }
 
     .sidebar.collapsed{
         height:0;
         min-height:0;
+        max-height:0;
         padding-top:0;
         padding-bottom:0;
         overflow:hidden;
         border-bottom:none;
     }
 
+    .nav-bar{
+        gap:5px;
+        margin-bottom:10px;
+    }
+
+    .nav-btn{
+        padding:7px 6px;
+        font-size:12px;
+    }
+
+    .ext-link{
+        padding:4px 6px;
+        font-size:10px;
+    }
+
     .gps-fab{
-        bottom:18px;
+        bottom:calc(16px + env(safe-area-inset-bottom));
         right:12px;
+        padding:9px 13px;
+        font-size:12px;
     }
 }
 </style>
