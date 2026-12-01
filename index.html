@@ -31,32 +31,78 @@ body{
     background:var(--bg);
     color:var(--text);
     height:100vh;
+    overflow:hidden;
 }
 
 header{
     background:#fff;
     border-bottom:1px solid var(--border);
-    padding:14px 20px;
-    text-align:center;
+    padding:12px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.header-titles{
+    text-align:left;
 }
 
 header h1{
-    font-size:25px;
+    font-size:22px;
+    line-height:1.2;
 }
 
 header p{
     color:var(--muted);
     font-size:13px;
-    margin-top:4px;
+    margin-top:2px;
+}
+
+.header-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.pill-btn{
+    border:1px solid #cbd5e1;
+    background:#ffffff;
+    color:var(--text);
+    border-radius:999px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.pill-btn:hover{
+    background:#f1f5f9;
+}
+
+.pill-btn.primary{
+    border-color:var(--primary);
+    background:#eff6ff;
+    color:var(--primary-dark);
+}
+
+.pill-btn.primary:hover{
+    background:var(--primary);
+    color:#ffffff;
+}
+
+.mobile-toggle{
+    display:none;
 }
 
 .layout{
     display:flex;
-    height:calc(100vh - 76px);
+    height:calc(100vh - 66px);
 }
 
 .sidebar{
-    width:380px;
+    width:385px;
     background:white;
     overflow-y:auto;
     border-right:1px solid var(--border);
@@ -65,7 +111,7 @@ header p{
 
 .search-wrap{
     position:relative;
-    margin-bottom:14px;
+    margin-bottom:12px;
 }
 
 .search-input{
@@ -105,7 +151,7 @@ header p{
 .nav-bar{
     display:flex;
     gap:8px;
-    margin-bottom:16px;
+    margin-bottom:14px;
 }
 
 .nav-btn{
@@ -114,7 +160,7 @@ header p{
     background:#ffffff;
     color:var(--text);
     border-radius:10px;
-    padding:9px 10px;
+    padding:8px 8px;
     font-size:13px;
     font-weight:bold;
     cursor:pointer;
@@ -130,15 +176,15 @@ header p{
 }
 
 .sidebar h2{
-    margin-bottom:10px;
-    font-size:17px;
+    margin-bottom:8px;
+    font-size:16px;
 }
 
 .grid{
     display:grid;
     grid-template-columns:repeat(5,1fr);
-    gap:8px;
-    margin-bottom:16px;
+    gap:7px;
+    margin-bottom:14px;
 }
 
 .btn{
@@ -146,7 +192,7 @@ header p{
     background:#eff6ff;
     color:var(--primary-dark);
     border-radius:10px;
-    padding:10px 6px;
+    padding:9px 5px;
     cursor:pointer;
     font-weight:bold;
     font-size:13px;
@@ -166,11 +212,11 @@ header p{
     grid-column:1 / -1;
     font-size:13px;
     color:var(--muted);
-    padding:8px 0;
+    padding:6px 0;
 }
 
 .info{
-    margin-top:10px;
+    margin-top:8px;
     background:#f8fafc;
     border:1px solid var(--border);
     padding:14px;
@@ -212,6 +258,20 @@ header p{
     border:1px solid var(--border);
     border-radius:8px;
     font-size:13px;
+}
+
+.sub-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+}
+
+.swatch{
+    width:12px;
+    height:12px;
+    border-radius:4px;
+    display:inline-block;
+    border:1px solid rgba(15,23,42,0.2);
 }
 
 .map-links{
@@ -298,25 +358,27 @@ header p{
     background:#475569;
 }
 
-@media(max-width:900px){
-
-    .layout{
-        flex-direction:column;
-    }
-
-    .sidebar{
-        width:100%;
-        height:350px;
-        border-right:none;
-        border-bottom:1px solid var(--border);
-    }
-
-    .gps-fab{
-        bottom:16px;
-        right:12px;
-    }
+/* Etiqueta panorámica general */
+.overview-label{
+    background:transparent;
+    border:none;
 }
 
+.overview-label div{
+    background:rgba(255,255,255,0.88);
+    color:#1e293b;
+    font-weight:700;
+    font-size:11px;
+    padding:2px 5px;
+    border-radius:6px;
+    border:1px solid rgba(100,116,139,0.45);
+    box-shadow:0 1px 3px rgba(0,0,0,0.18);
+    white-space:nowrap;
+    text-align:center;
+    transform:translate(-50%,-50%);
+}
+
+/* Etiqueta de empresa seleccionada */
 .etiqueta-territorio{
     background:transparent;
     border:none;
@@ -336,6 +398,7 @@ header p{
     transform:translate(-50%,-50%);
 }
 
+/* Etiquetas de subterritorios seleccionados (-A, -B, -C) */
 .subterritorio-label{
     background:transparent;
     border:none;
@@ -354,18 +417,72 @@ header p{
     text-align:center;
     transform:translate(-50%,-50%);
 }
+
+@media(max-width:900px){
+    header{
+        padding:10px 12px;
+    }
+
+    header h1{
+        font-size:18px;
+    }
+
+    header p{
+        display:none;
+    }
+
+    .mobile-toggle{
+        display:inline-flex;
+        align-items:center;
+    }
+
+    .layout{
+        flex-direction:column;
+        height:calc(100vh - 52px);
+    }
+
+    .sidebar{
+        width:100%;
+        height:48vh;
+        min-height:240px;
+        border-right:none;
+        border-bottom:1px solid var(--border);
+        padding:12px;
+        transition:height 0.2s ease, padding 0.2s ease;
+    }
+
+    .sidebar.collapsed{
+        height:0;
+        min-height:0;
+        padding-top:0;
+        padding-bottom:0;
+        overflow:hidden;
+        border-bottom:none;
+    }
+
+    .gps-fab{
+        bottom:18px;
+        right:12px;
+    }
+}
 </style>
 </head>
 <body>
 
 <header>
-    <h1>Territorios Gran Valle</h1>
-    <p>Seleccione un territorio o busque por número o calle</p>
+    <div class="header-titles">
+        <h1>Territorios Gran Valle</h1>
+        <p>Vista panorámica, búsqueda por calle o número y rutas en terreno</p>
+    </div>
+    <div class="header-actions">
+        <button type="button" id="btn-ver-todos" class="pill-btn primary" title="Mostrar todos los territorios">Ver todos</button>
+        <button type="button" id="btn-toggle-panel" class="pill-btn mobile-toggle" aria-expanded="true">Ocultar panel</button>
+    </div>
 </header>
 
 <div class="layout">
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
 
         <div class="search-wrap">
             <input
@@ -380,6 +497,7 @@ header p{
 
         <div class="nav-bar">
             <button type="button" id="btn-prev" class="nav-btn" disabled>&lsaquo; Anterior</button>
+            <button type="button" id="btn-ver-todos-side" class="nav-btn">Ver todos</button>
             <button type="button" id="btn-next" class="nav-btn" disabled>Siguiente &rsaquo;</button>
         </div>
 
@@ -392,7 +510,7 @@ header p{
         <div id="empresas" class="grid"></div>
 
         <div class="info" id="info">
-            Seleccione un territorio para visualizarlo, ver sus calles o abrir rutas.
+            Toca un polígono en el mapa o selecciona un número para ver sus calles y rutas.
         </div>
 
     </aside>
@@ -407,16 +525,43 @@ header p{
 
 <script>
 
-const map = L.map('map');
+// Capas base: CartoDB Voyager (limpio para lectura de calles) y OpenStreetMap estándar
+const capaLimpia = L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 20
+    }
+);
 
-L.tileLayer(
-'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-{
-    attribution:'© OpenStreetMap'
-}).addTo(map);
+const capaOsm = L.tileLayer(
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19
+    }
+);
 
-map.setView([-33.325,-70.735],13);
+const map = L.map('map', {
+    layers: [capaLimpia]
+});
 
+L.control.layers(
+    {
+        "Mapa limpio (Calles nítidas)": capaLimpia,
+        "OpenStreetMap clásico": capaOsm
+    },
+    null,
+    { position: 'topright' }
+).addTo(map);
+
+map.setView([-33.325,-70.750],13);
+
+const sidebar = document.getElementById("sidebar");
+const btnTogglePanel = document.getElementById("btn-toggle-panel");
+const btnVerTodos = document.getElementById("btn-ver-todos");
+const btnVerTodosSide = document.getElementById("btn-ver-todos-side");
 const territoriosUI = document.getElementById("territorios");
 const empresasUI = document.getElementById("empresas");
 const info = document.getElementById("info");
@@ -429,15 +574,34 @@ const btnGps = document.getElementById("btn-gps");
 const SECUENCIA_EMPRESAS = ["E1","E2","E3","E4","E5"];
 
 let geojsonData;
-let capaActiva;
+let capaPanoramica = null;
+let capaActiva = null;
+let marcadoresPanoramica = [];
 let marcadoresActivos = [];
 let capaGps = null;
-let estadoSeleccion = null; // { tipo: 'territorio'|'empresa', valor: number|string }
+let estadoSeleccion = null; // null | { tipo: 'territorio'|'empresa', valor: number|string }
 
 const grupos = {};
 const empresas = {};
 const botonesTerritorio = {};
 const botonesEmpresa = {};
+
+function setPanelColapsado(colapsar){
+    if(colapsar){
+        sidebar.classList.add("collapsed");
+        btnTogglePanel.textContent = "Mostrar panel";
+        btnTogglePanel.setAttribute("aria-expanded", "false");
+    }else{
+        sidebar.classList.remove("collapsed");
+        btnTogglePanel.textContent = "Ocultar panel";
+        btnTogglePanel.setAttribute("aria-expanded", "true");
+    }
+    setTimeout(()=> map.invalidateSize(), 230);
+}
+
+btnTogglePanel.addEventListener("click", ()=>{
+    setPanelColapsado(!sidebar.classList.contains("collapsed"));
+});
 
 for(let i=1;i<=76;i++){
     const b=document.createElement("button");
@@ -463,7 +627,38 @@ function normalizarTexto(txt){
     return (txt || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "");
+        .replace(/[\u0300-\u036f]/g, "");
+}
+
+// Diferenciación cromática sutil para subterritorios (-A, -B, -C)
+function ajustarColorSubterritorio(hexColor, sufijo){
+    const base = (hexColor || "#2563eb").replace("#", "");
+    if(base.length !== 6) return hexColor || "#2563eb";
+
+    let r = parseInt(base.slice(0,2), 16);
+    let g = parseInt(base.slice(2,4), 16);
+    let b = parseInt(base.slice(4,6), 16);
+
+    const sub = (sufijo || "").toUpperCase();
+    if(sub === "B"){
+        // Desplazar tono hacia más cálido/claro para distinguir de -A
+        r = Math.min(255, Math.round(r * 0.85 + 55));
+        g = Math.min(255, Math.round(g * 0.90 + 35));
+        b = Math.max(0, Math.round(b * 0.72));
+    }else if(sub === "C"){
+        // Desplazar tono hacia más frío/profundo para distinguir de -A y -B
+        r = Math.max(0, Math.round(r * 0.70));
+        g = Math.min(255, Math.round(g * 0.88 + 40));
+        b = Math.min(255, Math.round(b * 0.85 + 65));
+    }
+
+    const toHex = v => v.toString(16).padStart(2, "0");
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function obtenerSufijoSubterritorio(nombre){
+    const m = (nombre || "").match(/-([A-Z])$/i);
+    return m ? m[1].toUpperCase() : "";
 }
 
 function actualizarBotonesPaso(){
@@ -565,64 +760,6 @@ limpiarBusquedaBtn.addEventListener("click", ()=>{
     buscador.focus();
 });
 
-fetch("territorios.geojson")
-.then(r=>r.json())
-.then(data=>{
-
-    geojsonData=data;
-
-    data.features.forEach(f=>{
-
-        const nombre=f.properties.name;
-
-        const m1 = nombre.match(/^Territorio\s+(\d+)/i);
-
-        if(m1){
-            const numero = m1[1];
-            if(!grupos[numero]){
-                grupos[numero] = [];
-            }
-            grupos[numero].push(f);
-        }
-
-        const m2 = nombre.match(/Zona\s+(E\d+)/i);
-
-        if(m2){
-            empresas[m2[1]] = f;
-        }
-
-    });
-
-    aplicarFiltro();
-
-});
-
-function marcarBotonActivo(tipo, valor){
-    Object.values(botonesTerritorio).forEach(b => b.classList.remove("active"));
-    Object.values(botonesEmpresa).forEach(b => b.classList.remove("active"));
-    if(tipo === "territorio" && botonesTerritorio[String(valor)]){
-        botonesTerritorio[String(valor)].classList.add("active");
-    }else if(tipo === "empresa" && botonesEmpresa[valor]){
-        botonesEmpresa[valor].classList.add("active");
-    }
-    estadoSeleccion = { tipo, valor };
-    actualizarBotonesPaso();
-}
-
-function limpiarCapa(){
-
-    if(capaActiva){
-        map.removeLayer(capaActiva);
-        capaActiva = null;
-    }
-
-    marcadoresActivos.forEach(marker=>{
-        map.removeLayer(marker);
-    });
-
-    marcadoresActivos = [];
-}
-
 function puntoEnAnillo(lon, lat, ring){
     let inside = false;
     for(let i = 0, j = ring.length - 1; i < ring.length; j = i++){
@@ -719,6 +856,182 @@ function obtenerCentroVisual(feature, fallbackLatLng){
     return mejor;
 }
 
+function construirCapaPanoramica(){
+    if(!geojsonData) return;
+
+    if(capaPanoramica){
+        map.removeLayer(capaPanoramica);
+    }
+    marcadoresPanoramica.forEach(m => map.removeLayer(m));
+    marcadoresPanoramica = [];
+
+    capaPanoramica = L.geoJSON(geojsonData, {
+        style: function(feature){
+            const nombre = feature.properties.name || "";
+            const sufijo = obtenerSufijoSubterritorio(nombre);
+            const colorBase = feature.properties.stroke || "#2563eb";
+            const colorAdj = ajustarColorSubterritorio(colorBase, sufijo);
+            return {
+                color: colorAdj,
+                fillColor: colorAdj,
+                weight: 1.8,
+                opacity: 0.65,
+                fillOpacity: 0.14
+            };
+        },
+        onEachFeature: function(feature, layer){
+            const nombre = feature.properties.name || "";
+            layer.on("click", ()=>{
+                const mTerr = nombre.match(/^Territorio\s+(\d+)/i);
+                const mEmp = nombre.match(/Zona\s+(E\d+)/i);
+                if(mTerr){
+                    mostrarTerritorio(Number(mTerr[1]));
+                }else if(mEmp){
+                    mostrarEmpresa(mEmp[1]);
+                }
+            });
+
+            const capaTemp = L.geoJSON(feature);
+            const centro = obtenerCentroVisual(feature, capaTemp.getBounds().getCenter());
+            const etiquetaCorta = nombre
+                .replace(/^Territorio\s+/i, "")
+                .replace(/^Zona\s+/i, "");
+
+            const marker = L.marker(centro, {
+                interactive: false,
+                icon: L.divIcon({
+                    className: "overview-label",
+                    html: "<div>" + etiquetaCorta + "</div>",
+                    iconSize: null
+                })
+            });
+            marcadoresPanoramica.push(marker);
+        }
+    }).addTo(map);
+
+    actualizarVisibilidadEtiquetasPanoramica();
+}
+
+function actualizarVisibilidadEtiquetasPanoramica(){
+    const mostrar = !estadoSeleccion && map.getZoom() >= 14;
+    marcadoresPanoramica.forEach(m => {
+        if(mostrar){
+            if(!map.hasLayer(m)) m.addTo(map);
+        }else if(map.hasLayer(m)){
+            map.removeLayer(m);
+        }
+    });
+}
+
+map.on("zoomend", actualizarVisibilidadEtiquetasPanoramica);
+
+function atenuarPanoramica(atenuar){
+    if(!capaPanoramica) return;
+    capaPanoramica.setStyle(function(feature){
+        const nombre = feature.properties.name || "";
+        const sufijo = obtenerSufijoSubterritorio(nombre);
+        const colorBase = feature.properties.stroke || "#2563eb";
+        const colorAdj = ajustarColorSubterritorio(colorBase, sufijo);
+        if(atenuar){
+            return {
+                color: "#94a3b8",
+                fillColor: "#cbd5e1",
+                weight: 1.2,
+                opacity: 0.45,
+                fillOpacity: 0.06
+            };
+        }
+        return {
+            color: colorAdj,
+            fillColor: colorAdj,
+            weight: 1.8,
+            opacity: 0.65,
+            fillOpacity: 0.14
+        };
+    });
+}
+
+function mostrarVistaPanoramica(){
+    limpiarCapa();
+    Object.values(botonesTerritorio).forEach(b => b.classList.remove("active"));
+    Object.values(botonesEmpresa).forEach(b => b.classList.remove("active"));
+    estadoSeleccion = null;
+    actualizarBotonesPaso();
+    atenuarPanoramica(false);
+    actualizarVisibilidadEtiquetasPanoramica();
+
+    if(capaPanoramica){
+        map.fitBounds(capaPanoramica.getBounds(), { padding: [24, 24] });
+    }
+    info.innerHTML = "Vista general de los <strong>145 sectores</strong> de Gran Valle. Toca cualquier polígono en el mapa o elige un número para ver sus calles y rutas.";
+}
+
+btnVerTodos.addEventListener("click", mostrarVistaPanoramica);
+btnVerTodosSide.addEventListener("click", mostrarVistaPanoramica);
+
+fetch("territorios.geojson")
+.then(r=>r.json())
+.then(data=>{
+
+    geojsonData=data;
+
+    data.features.forEach(f=>{
+
+        const nombre=f.properties.name;
+
+        const m1 = nombre.match(/^Territorio\s+(\d+)/i);
+
+        if(m1){
+            const numero = m1[1];
+            if(!grupos[numero]){
+                grupos[numero] = [];
+            }
+            grupos[numero].push(f);
+        }
+
+        const m2 = nombre.match(/Zona\s+(E\d+)/i);
+
+        if(m2){
+            empresas[m2[1]] = f;
+        }
+
+    });
+
+    construirCapaPanoramica();
+    aplicarFiltro();
+    if(capaPanoramica){
+        map.fitBounds(capaPanoramica.getBounds(), { padding: [24, 24] });
+    }
+
+});
+
+function marcarBotonActivo(tipo, valor){
+    Object.values(botonesTerritorio).forEach(b => b.classList.remove("active"));
+    Object.values(botonesEmpresa).forEach(b => b.classList.remove("active"));
+    if(tipo === "territorio" && botonesTerritorio[String(valor)]){
+        botonesTerritorio[String(valor)].classList.add("active");
+    }else if(tipo === "empresa" && botonesEmpresa[valor]){
+        botonesEmpresa[valor].classList.add("active");
+    }
+    estadoSeleccion = { tipo, valor };
+    actualizarBotonesPaso();
+    actualizarVisibilidadEtiquetasPanoramica();
+}
+
+function limpiarCapa(){
+
+    if(capaActiva){
+        map.removeLayer(capaActiva);
+        capaActiva = null;
+    }
+
+    marcadoresActivos.forEach(marker=>{
+        map.removeLayer(marker);
+    });
+
+    marcadoresActivos = [];
+}
+
 function enlacesMapa(lat, lon){
     const gUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
     const wUrl = `https://waze.com/ul?ll=${lat},${lon}&navigate=yes`;
@@ -742,6 +1055,7 @@ function mostrarTerritorio(numero, gpsBannerHtml = ""){
 
     limpiarCapa();
     marcarBotonActivo("territorio", numero);
+    atenuarPanoramica(true);
 
     const datos = grupos[numero];
     if(!datos) return;
@@ -753,11 +1067,15 @@ function mostrarTerritorio(numero, gpsBannerHtml = ""){
         },
         {
             style:function(feature){
+                const nombre = feature.properties.name || "";
+                const sufijo = obtenerSufijoSubterritorio(nombre);
+                const colorAdj = ajustarColorSubterritorio(feature.properties.stroke || "#2563eb", sufijo);
                 return {
-                    color: feature.properties.stroke || "#2563eb",
-                    fillColor: feature.properties.fill || "#2563eb",
-                    weight:5,
-                    fillOpacity:0.25
+                    color: colorAdj,
+                    fillColor: colorAdj,
+                    weight: 5,
+                    fillOpacity: 0.28,
+                    dashArray: sufijo === "B" ? "8, 5" : (sufijo === "C" ? "3, 5" : null)
                 };
             }
         }
@@ -771,6 +1089,8 @@ function mostrarTerritorio(numero, gpsBannerHtml = ""){
         const capaTemporal = L.geoJSON(feature);
         const centro = obtenerCentroVisual(feature, capaTemporal.getBounds().getCenter());
         const nombre = feature.properties.name.replace(/^Territorio\s+/i, '');
+        const sufijo = obtenerSufijoSubterritorio(feature.properties.name);
+        const colorAdj = ajustarColorSubterritorio(feature.properties.stroke || "#2563eb", sufijo);
 
         const marker = L.marker(
             centro,
@@ -778,7 +1098,7 @@ function mostrarTerritorio(numero, gpsBannerHtml = ""){
                 interactive:false,
                 icon:L.divIcon({
                     className:'subterritorio-label',
-                    html:'<div>' + nombre + '</div>',
+                    html:`<div style="border-color:${colorAdj};color:#0f172a;">${nombre}</div>`,
                     iconSize:null
                 })
             }
@@ -787,7 +1107,10 @@ function mostrarTerritorio(numero, gpsBannerHtml = ""){
 
         subFilas.push(`
             <li class="sub-item">
-                <span><strong>${nombre}</strong></span>
+                <span class="sub-badge">
+                    <span class="swatch" style="background:${colorAdj};"></span>
+                    <strong>${nombre}</strong>
+                </span>
                 ${enlacesMapa(centro[0], centro[1])}
             </li>
         `);
@@ -826,6 +1149,7 @@ function mostrarEmpresa(codigo, gpsBannerHtml = ""){
 
     limpiarCapa();
     marcarBotonActivo("empresa", codigo);
+    atenuarPanoramica(true);
 
     const dato = empresas[codigo];
     if(!dato) return;
@@ -835,8 +1159,9 @@ function mostrarEmpresa(codigo, gpsBannerHtml = ""){
         {
           style:{
             color:"#ea580c",
+            fillColor:"#ea580c",
             weight:4,
-            fillOpacity:.25
+            fillOpacity:.26
           }
         }
     ).addTo(map);
