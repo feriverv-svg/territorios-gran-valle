@@ -12,9 +12,12 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{
     --primary:#2563eb;
+    --primary-dark:#1d4ed8;
     --bg:#f8fafc;
     --card:#ffffff;
     --border:#e2e8f0;
+    --text:#0f172a;
+    --muted:#64748b;
 }
 
 *{
@@ -26,42 +29,43 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 body{
     font-family:Arial,Helvetica,sans-serif;
     background:var(--bg);
+    color:var(--text);
     height:100vh;
 }
 
 header{
     background:#fff;
     border-bottom:1px solid var(--border);
-    padding:16px 20px;
+    padding:14px 20px;
     text-align:center;
 }
 
 header h1{
-    font-size:26px;
+    font-size:25px;
 }
 
 header p{
-    color:#64748b;
-    font-size:14px;
+    color:var(--muted);
+    font-size:13px;
     margin-top:4px;
 }
 
 .layout{
     display:flex;
-    height:calc(100vh - 82px);
+    height:calc(100vh - 76px);
 }
 
 .sidebar{
-    width:370px;
+    width:380px;
     background:white;
     overflow-y:auto;
     border-right:1px solid var(--border);
-    padding:18px;
+    padding:16px;
 }
 
 .search-wrap{
     position:relative;
-    margin-bottom:16px;
+    margin-bottom:14px;
 }
 
 .search-input{
@@ -87,8 +91,8 @@ header p{
     transform:translateY(-50%);
     border:none;
     background:transparent;
-    color:#64748b;
-    font-size:16px;
+    color:var(--muted);
+    font-size:17px;
     cursor:pointer;
     padding:2px 6px;
     display:none;
@@ -98,48 +102,75 @@ header p{
     display:block;
 }
 
+.nav-bar{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+}
+
+.nav-btn{
+    flex:1;
+    border:1px solid #cbd5e1;
+    background:#ffffff;
+    color:var(--text);
+    border-radius:10px;
+    padding:9px 10px;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.nav-btn:hover:not(:disabled){
+    background:#f1f5f9;
+}
+
+.nav-btn:disabled{
+    opacity:0.45;
+    cursor:not-allowed;
+}
+
 .sidebar h2{
     margin-bottom:10px;
-    font-size:18px;
+    font-size:17px;
 }
 
 .grid{
     display:grid;
     grid-template-columns:repeat(5,1fr);
     gap:8px;
-    margin-bottom:18px;
+    margin-bottom:16px;
 }
 
 .btn{
     border:none;
     background:#eff6ff;
-    color:#1d4ed8;
+    color:var(--primary-dark);
     border-radius:10px;
-    padding:11px 6px;
+    padding:10px 6px;
     cursor:pointer;
     font-weight:bold;
     font-size:13px;
 }
 
 .btn:hover{
-    background:#2563eb;
+    background:var(--primary);
     color:white;
 }
 
 .btn.active{
-    background:#2563eb;
+    background:var(--primary);
     color:white;
 }
 
 .empty-msg{
     grid-column:1 / -1;
     font-size:13px;
-    color:#64748b;
+    color:var(--muted);
     padding:8px 0;
 }
 
 .info{
-    margin-top:12px;
+    margin-top:10px;
     background:#f8fafc;
     border:1px solid var(--border);
     padding:14px;
@@ -148,9 +179,66 @@ header p{
     font-size:14px;
 }
 
+.gps-banner{
+    margin-bottom:10px;
+    padding:10px 12px;
+    border-radius:10px;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    color:#1e3a8a;
+    font-size:13px;
+}
+
+.gps-banner.warn{
+    background:#fffbeb;
+    border-color:#fde68a;
+    color:#92400e;
+}
+
 .sub-list{
     margin:8px 0 12px;
-    padding-left:18px;
+    padding-left:0;
+    list-style:none;
+}
+
+.sub-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:6px 8px;
+    margin-bottom:6px;
+    background:#ffffff;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:13px;
+}
+
+.map-links{
+    display:flex;
+    gap:6px;
+    flex-shrink:0;
+}
+
+.ext-link{
+    text-decoration:none;
+    font-size:11px;
+    font-weight:bold;
+    padding:4px 7px;
+    border-radius:6px;
+    border:1px solid #cbd5e1;
+    background:#f8fafc;
+    color:#0f172a;
+}
+
+.ext-link:hover{
+    background:#e2e8f0;
+}
+
+.ext-link.gmaps{
+    border-color:#93c5fd;
+    background:#eff6ff;
+    color:#1d4ed8;
 }
 
 .calles-box{
@@ -183,6 +271,31 @@ header p{
 
 #map{
     flex:1;
+    position:relative;
+}
+
+.gps-fab{
+    position:absolute;
+    right:14px;
+    bottom:24px;
+    z-index:900;
+    border:none;
+    border-radius:999px;
+    background:var(--primary);
+    color:#ffffff;
+    font-weight:bold;
+    font-size:13px;
+    padding:11px 16px;
+    box-shadow:0 4px 14px rgba(15,23,42,0.28);
+    cursor:pointer;
+}
+
+.gps-fab:hover{
+    background:var(--primary-dark);
+}
+
+.gps-fab.locating{
+    background:#475569;
 }
 
 @media(max-width:900px){
@@ -193,9 +306,14 @@ header p{
 
     .sidebar{
         width:100%;
-        height:340px;
+        height:350px;
         border-right:none;
         border-bottom:1px solid var(--border);
+    }
+
+    .gps-fab{
+        bottom:16px;
+        right:12px;
     }
 }
 
@@ -260,6 +378,11 @@ header p{
             <button type="button" id="limpiar-busqueda" class="search-clear" title="Limpiar búsqueda">&times;</button>
         </div>
 
+        <div class="nav-bar">
+            <button type="button" id="btn-prev" class="nav-btn" disabled>&lsaquo; Anterior</button>
+            <button type="button" id="btn-next" class="nav-btn" disabled>Siguiente &rsaquo;</button>
+        </div>
+
         <h2>Territorios</h2>
 
         <div id="territorios" class="grid"></div>
@@ -269,12 +392,14 @@ header p{
         <div id="empresas" class="grid"></div>
 
         <div class="info" id="info">
-            Seleccione un territorio para visualizarlo y ver sus calles.
+            Seleccione un territorio para visualizarlo, ver sus calles o abrir rutas.
         </div>
 
     </aside>
 
-    <div id="map"></div>
+    <div id="map">
+        <button type="button" id="btn-gps" class="gps-fab" title="Detectar mi ubicación actual">¿Dónde estoy?</button>
+    </div>
 
 </div>
 
@@ -297,10 +422,17 @@ const empresasUI = document.getElementById("empresas");
 const info = document.getElementById("info");
 const buscador = document.getElementById("buscador");
 const limpiarBusquedaBtn = document.getElementById("limpiar-busqueda");
+const btnPrev = document.getElementById("btn-prev");
+const btnNext = document.getElementById("btn-next");
+const btnGps = document.getElementById("btn-gps");
+
+const SECUENCIA_EMPRESAS = ["E1","E2","E3","E4","E5"];
 
 let geojsonData;
 let capaActiva;
 let marcadoresActivos = [];
+let capaGps = null;
+let estadoSeleccion = null; // { tipo: 'territorio'|'empresa', valor: number|string }
 
 const grupos = {};
 const empresas = {};
@@ -317,7 +449,7 @@ for(let i=1;i<=76;i++){
     botonesTerritorio[String(i)] = b;
 }
 
-["E1","E2","E3","E4","E5"].forEach(e=>{
+SECUENCIA_EMPRESAS.forEach(e=>{
     const b=document.createElement("button");
     b.textContent=e;
     b.className="btn";
@@ -331,8 +463,58 @@ function normalizarTexto(txt){
     return (txt || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+        .replace(/[̀-ͯ]/g, "");
 }
+
+function actualizarBotonesPaso(){
+    if(!estadoSeleccion){
+        btnPrev.disabled = true;
+        btnNext.disabled = true;
+        return;
+    }
+
+    if(estadoSeleccion.tipo === "territorio"){
+        const n = Number(estadoSeleccion.valor);
+        btnPrev.disabled = n <= 1;
+        btnNext.disabled = false;
+    }else if(estadoSeleccion.tipo === "empresa"){
+        const idx = SECUENCIA_EMPRESAS.indexOf(estadoSeleccion.valor);
+        btnPrev.disabled = idx < 0;
+        btnNext.disabled = idx < 0 || idx >= SECUENCIA_EMPRESAS.length - 1;
+    }
+}
+
+btnPrev.addEventListener("click", ()=>{
+    if(!estadoSeleccion) return;
+    if(estadoSeleccion.tipo === "territorio"){
+        const prev = Number(estadoSeleccion.valor) - 1;
+        if(prev >= 1) mostrarTerritorio(prev);
+    }else if(estadoSeleccion.tipo === "empresa"){
+        const idx = SECUENCIA_EMPRESAS.indexOf(estadoSeleccion.valor);
+        if(idx > 0){
+            mostrarEmpresa(SECUENCIA_EMPRESAS[idx - 1]);
+        }else if(idx === 0){
+            mostrarTerritorio(76);
+        }
+    }
+});
+
+btnNext.addEventListener("click", ()=>{
+    if(!estadoSeleccion) return;
+    if(estadoSeleccion.tipo === "territorio"){
+        const next = Number(estadoSeleccion.valor) + 1;
+        if(next <= 76){
+            mostrarTerritorio(next);
+        }else{
+            mostrarEmpresa("E1");
+        }
+    }else if(estadoSeleccion.tipo === "empresa"){
+        const idx = SECUENCIA_EMPRESAS.indexOf(estadoSeleccion.valor);
+        if(idx >= 0 && idx < SECUENCIA_EMPRESAS.length - 1){
+            mostrarEmpresa(SECUENCIA_EMPRESAS[idx + 1]);
+        }
+    }
+});
 
 function aplicarFiltro(){
     const q = normalizarTexto(buscador.value.trim());
@@ -367,7 +549,7 @@ function aplicarFiltro(){
         msgEmptyTerr.remove();
     }
 
-    ["E1","E2","E3","E4","E5"].forEach(e=>{
+    SECUENCIA_EMPRESAS.forEach(e=>{
         const btn = botonesEmpresa[e];
         const feat = empresas[e];
         const coincideCod = !q || normalizarTexto(e).includes(q) || normalizarTexto("zona " + e).includes(q);
@@ -423,6 +605,8 @@ function marcarBotonActivo(tipo, valor){
     }else if(tipo === "empresa" && botonesEmpresa[valor]){
         botonesEmpresa[valor].classList.add("active");
     }
+    estadoSeleccion = { tipo, valor };
+    actualizarBotonesPaso();
 }
 
 function limpiarCapa(){
@@ -535,6 +719,17 @@ function obtenerCentroVisual(feature, fallbackLatLng){
     return mejor;
 }
 
+function enlacesMapa(lat, lon){
+    const gUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+    const wUrl = `https://waze.com/ul?ll=${lat},${lon}&navigate=yes`;
+    return `
+        <div class="map-links">
+            <a class="ext-link gmaps" href="${gUrl}" target="_blank" rel="noopener noreferrer">Maps</a>
+            <a class="ext-link" href="${wUrl}" target="_blank" rel="noopener noreferrer">Waze</a>
+        </div>
+    `;
+}
+
 function renderCallesHtml(calles){
     if(!Array.isArray(calles) || calles.length === 0){
         return `<div class="calles-box"><div class="calles-title">Calles cercanas</div><span class="calles-list" style="color:#64748b;font-size:12px;">Sin calles registradas en el tramo exportado.</span></div>`;
@@ -543,7 +738,7 @@ function renderCallesHtml(calles){
     return `<div class="calles-box"><div class="calles-title">Calles y pasajes (${calles.length})</div><ul class="calles-list">${items}</ul></div>`;
 }
 
-function mostrarTerritorio(numero){
+function mostrarTerritorio(numero, gpsBannerHtml = ""){
 
     limpiarCapa();
     marcarBotonActivo("territorio", numero);
@@ -568,6 +763,10 @@ function mostrarTerritorio(numero){
         }
     ).addTo(map);
 
+    const subFilas = [];
+    const callesUnicas = [];
+    const vistasCalles = new Set();
+
     datos.forEach(feature => {
         const capaTemporal = L.geoJSON(feature);
         const centro = obtenerCentroVisual(feature, capaTemporal.getBounds().getCenter());
@@ -585,6 +784,21 @@ function mostrarTerritorio(numero){
             }
         ).addTo(map);
         marcadoresActivos.push(marker);
+
+        subFilas.push(`
+            <li class="sub-item">
+                <span><strong>${nombre}</strong></span>
+                ${enlacesMapa(centro[0], centro[1])}
+            </li>
+        `);
+
+        (feature.properties.calles || []).forEach(c => {
+            const k = normalizarTexto(c);
+            if(!vistasCalles.has(k)){
+                vistasCalles.add(k);
+                callesUnicas.push(c);
+            }
+        });
     });
 
     map.fitBounds(
@@ -595,35 +809,20 @@ function mostrarTerritorio(numero){
         }
     );
 
-    const nombres = datos.map(f =>
-        f.properties.name.replace(/^Territorio\s+/i, '')
-    );
-
     const sector = datos[0].properties.description || "";
 
-    const callesUnicas = [];
-    const vistas = new Set();
-    datos.forEach(f => {
-        (f.properties.calles || []).forEach(c => {
-            const k = normalizarTexto(c);
-            if(!vistas.has(k)){
-                vistas.add(k);
-                callesUnicas.push(c);
-            }
-        });
-    });
-
     info.innerHTML = `
+        ${gpsBannerHtml}
         <strong>Territorio ${numero}</strong>
         <div>${sector}</div>
         <ul class="sub-list">
-            ${nombres.map(n => `<li>Subsector ${n}</li>`).join("")}
+            ${subFilas.join("")}
         </ul>
         ${renderCallesHtml(callesUnicas)}
     `;
 }
 
-function mostrarEmpresa(codigo){
+function mostrarEmpresa(codigo, gpsBannerHtml = ""){
 
     limpiarCapa();
     marcarBotonActivo("empresa", codigo);
@@ -667,11 +866,100 @@ function mostrarEmpresa(codigo){
     const calles = dato.properties.calles || [];
 
     info.innerHTML = `
-        <strong>${codigo}</strong>
-        <div>Zona de Empresas</div>
+        ${gpsBannerHtml}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+                <strong>${codigo}</strong>
+                <div>Zona de Empresas</div>
+            </div>
+            ${enlacesMapa(centro[0], centro[1])}
+        </div>
         ${renderCallesHtml(calles)}
     `;
 }
+
+function buscarTerritorioPorCoordenada(lat, lon){
+    if(!geojsonData || !Array.isArray(geojsonData.features)) return null;
+    for(const f of geojsonData.features){
+        const geom = f.geometry;
+        if(!geom || geom.type !== "Polygon" || !geom.coordinates || !geom.coordinates[0]) continue;
+        if(puntoEnAnillo(lon, lat, geom.coordinates[0])){
+            return f;
+        }
+    }
+    return null;
+}
+
+btnGps.addEventListener("click", ()=>{
+    if(!navigator.geolocation){
+        info.innerHTML = `<div class="gps-banner warn">Este navegador no soporta geolocalización.</div>` + info.innerHTML;
+        return;
+    }
+
+    btnGps.classList.add("locating");
+    btnGps.textContent = "Ubicando...";
+
+    navigator.geolocation.getCurrentPosition(
+        (pos)=>{
+            btnGps.classList.remove("locating");
+            btnGps.textContent = "¿Dónde estoy?";
+
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            const acc = Math.round(pos.coords.accuracy || 20);
+
+            if(capaGps){
+                map.removeLayer(capaGps);
+            }
+            const puntoUsuario = L.circleMarker([lat, lon], {
+                radius: 8,
+                color: "#ffffff",
+                weight: 2.5,
+                fillColor: "#2563eb",
+                fillOpacity: 1
+            }).bindPopup(`Tu ubicación (±${acc} m)`);
+
+            const radioPrecision = L.circle([lat, lon], {
+                radius: Math.min(acc, 120),
+                color: "#2563eb",
+                weight: 1,
+                fillColor: "#2563eb",
+                fillOpacity: 0.12
+            });
+
+            capaGps = L.layerGroup([radioPrecision, puntoUsuario]).addTo(map);
+
+            const match = buscarTerritorioPorCoordenada(lat, lon);
+            if(match){
+                const nombreMatch = match.properties.name || "";
+                const mTerr = nombreMatch.match(/^Territorio\s+(\d+)/i);
+                const mEmp = nombreMatch.match(/Zona\s+(E\d+)/i);
+                const banner = `<div class="gps-banner">GPS: Estás dentro de <strong>${nombreMatch}</strong> (±${acc} m).</div>`;
+                if(mTerr){
+                    mostrarTerritorio(Number(mTerr[1]), banner);
+                }else if(mEmp){
+                    mostrarEmpresa(mEmp[1], banner);
+                }else{
+                    map.setView([lat, lon], 16);
+                    info.innerHTML = banner + info.innerHTML;
+                }
+            }else{
+                map.setView([lat, lon], 15);
+                info.innerHTML = `<div class="gps-banner warn">GPS: Ubicación detectada (±${acc} m), fuera de los polígonos registrados.</div>` + info.innerHTML;
+            }
+        },
+        (err)=>{
+            btnGps.classList.remove("locating");
+            btnGps.textContent = "¿Dónde estoy?";
+            let msg = "No se pudo obtener la ubicación GPS.";
+            if(err.code === 1) msg = "Permiso de ubicación denegado en el navegador.";
+            else if(err.code === 2) msg = "Señal GPS no disponible en este momento.";
+            else if(err.code === 3) msg = "Tiempo de espera agotado al buscar ubicación.";
+            info.innerHTML = `<div class="gps-banner warn">${msg}</div>` + info.innerHTML;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+    );
+});
 
 </script>
 
