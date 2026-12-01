@@ -368,9 +368,12 @@ function mostrarTerritorio(numero){
         }
     ).addTo(map);
 
-    map.fitBounds(
+      map.fitBounds(
         capaActiva.getBounds(),
-        {padding:[40,40]}
+        {
+            padding:[10,10],
+            maxZoom:18
+        }
     );
     
     const nombres =
