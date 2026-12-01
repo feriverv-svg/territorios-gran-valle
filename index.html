@@ -165,23 +165,23 @@ header p{
 
 .subterritorio-label div{
 
-    background:white;
+    background:rgba(255,255,255,.96);
 
-    padding:4px 8px;
-
-    border-radius:8px;
+    color:#1d4ed8;
 
     font-weight:700;
 
-    color:#111827;
+    font-size:14px;
 
-    border:1px solid #cbd5e1;
+    padding:4px 8px;
 
-    box-shadow:0 2px 6px rgba(0,0,0,.2);
+    border-radius:10px;
+
+    border:2px solid #2563eb;
 
     white-space:nowrap;
 
-    font-size:14px;
+    box-shadow:0 2px 6px rgba(0,0,0,.25);
 }
 </style>
 </head>
@@ -239,7 +239,7 @@ document.getElementById("info");
 
 let geojsonData;
 let capaActiva;
-let etiquetaActiva;
+
 let etiquetasSubterritorios = [];    
 const grupos = {};
 const empresas = {};
@@ -312,12 +312,8 @@ function limpiarCapa(){
         map.removeLayer(capaActiva);
     }
 
-    if(etiquetaActiva){
-        map.removeLayer(etiquetaActiva);
-    }
-
-    etiquetasSubterritorios.forEach(e=>{
-        map.removeLayer(e);
+    etiquetasSubterritorios.forEach(marker=>{
+        map.removeLayer(marker);
     });
 
     etiquetasSubterritorios = [];
@@ -374,25 +370,25 @@ function mostrarTerritorio(numero){
         capaActiva.getBounds(),
         {padding:[40,40]}
     );
-    const centro =
-    capaActiva.getBounds().getCenter();
+    
+    const nombres =
+    datos.map(f =>
+        f.properties.name.replace('Territorio ','')
+    );
 
-etiquetaActiva =
-    L.marker(
-        centro,
-        {
-            interactive:false,
-            icon:L.divIcon({
-                className:'etiqueta-territorio',
-                html:'<div>'+numero+'</div>',
-                iconSize:[60,40]
-            })
-        }
-    ).addTo(map);
-    info.innerHTML=
-      "<strong>Territorio "+
-      numero+
-      "</strong><br>Incluye todos los subterritorios.";
+const sector =
+    datos[0].properties.description;
+
+info.innerHTML = `
+    <strong>Territorio ${numero}</strong>
+    <br><br>
+
+    <strong>${sector}</strong>
+
+    <br><br>
+
+    ${nombres.join('<br>')}
+`;
 }
 
 function mostrarEmpresa(codigo){
