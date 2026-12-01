@@ -209,20 +209,19 @@ fetch("territorios.geojson")
 
         const nombre=f.properties.name;
 
-        const m1=
-        nombre.match(/Territorio\s+(\d+)-/i);
+        const m1 = nombre.match(/^Territorio\s+(\d+)/i);
 
-        if(m1){
+if(m1){
 
-            const n=m1[1];
+    const numero = m1[1];
 
-            if(!grupos[n]){
+    if(!grupos[numero]){
 
-                grupos[n]=[];
+        grupos[numero] = [];
 
-            }
+    }
 
-            grupos[n].push(f);
+    grupos[numero].push(f);
         }
 
         const m2=
