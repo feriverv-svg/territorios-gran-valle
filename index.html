@@ -525,16 +525,7 @@ header p{
 
 <script>
 
-// Capas base: CartoDB Voyager (limpio para lectura de calles) y OpenStreetMap estándar
-const capaLimpia = L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
-    }
-);
-
+// Capas base: OpenStreetMap estándar (sin clave) y CartoDB Voyager
 const capaOsm = L.tileLayer(
     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
@@ -543,14 +534,23 @@ const capaOsm = L.tileLayer(
     }
 );
 
+const capaCarto = L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 20
+    }
+);
+
 const map = L.map('map', {
-    layers: [capaLimpia]
+    layers: [capaOsm]
 });
 
 L.control.layers(
     {
-        "Mapa limpio (Calles nítidas)": capaLimpia,
-        "OpenStreetMap clásico": capaOsm
+        "OpenStreetMap (Calles)": capaOsm,
+        "CartoDB Voyager": capaCarto
     },
     null,
     { position: 'topright' }
