@@ -10,7 +10,26 @@
 href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
 <style>
+.etiqueta-territorio div{
 
+    background:rgba(37,99,235,.95);
+
+    color:white;
+
+    font-size:20px;
+
+    font-weight:700;
+
+    padding:8px 15px;
+
+    border-radius:20px;
+
+    text-align:center;
+
+    box-shadow:0 3px 10px rgba(0,0,0,.25);
+
+    border:2px solid white;
+}
 :root{
     --primary:#2563eb;
     --bg:#f8fafc;
@@ -170,7 +189,8 @@ document.getElementById("info");
 
 let geojsonData;
 let capaActiva;
-
+let etiquetaActiva;
+    
 const grupos = {};
 const empresas = {};
 
@@ -243,6 +263,12 @@ function limpiarCapa(){
         map.removeLayer(capaActiva);
 
     }
+
+    if(etiquetaActiva){
+
+        map.removeLayer(etiquetaActiva);
+
+    }
 }
 
 function mostrarTerritorio(numero){
@@ -271,7 +297,21 @@ function mostrarTerritorio(numero){
         capaActiva.getBounds(),
         {padding:[40,40]}
     );
+    const centro =
+    capaActiva.getBounds().getCenter();
 
+etiquetaActiva =
+    L.marker(
+        centro,
+        {
+            interactive:false,
+            icon:L.divIcon({
+                className:'etiqueta-territorio',
+                html:'<div>'+numero+'</div>',
+                iconSize:[60,40]
+            })
+        }
+    ).addTo(map);
     info.innerHTML=
       "<strong>Territorio "+
       numero+
@@ -301,7 +341,21 @@ function mostrarEmpresa(codigo){
         capaActiva.getBounds(),
         {padding:[40,40]}
     );
+    const centro =
+    capaActiva.getBounds().getCenter();
 
+etiquetaActiva =
+    L.marker(
+        centro,
+        {
+            interactive:false,
+            icon:L.divIcon({
+                className:'etiqueta-territorio',
+                html:'<div>'+codigo+'</div>',
+                iconSize:[60,40]
+            })
+        }
+    ).addTo(map);
     info.innerHTML=
         "<strong>"+codigo+
         "</strong><br>Zona de Empresas";
