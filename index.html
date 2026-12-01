@@ -360,10 +360,22 @@ function mostrarTerritorio(numero){
           features:datos
         },
         {
-            style:{
-                color:"#2563eb",
-                weight:4,
-                fillOpacity:.25
+            style:function(feature){
+
+            return {
+
+                color:
+                    feature.properties.stroke || "#2563eb",
+
+                fillColor:
+                    feature.properties.fill || "#2563eb",
+
+                weight:5,
+
+                fillOpacity:0.25
+
+                };
+
             }
         }
     ).addTo(map);
