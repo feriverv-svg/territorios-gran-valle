@@ -32,40 +32,82 @@ body{
 header{
     background:#fff;
     border-bottom:1px solid var(--border);
-    padding:20px;
+    padding:16px 20px;
     text-align:center;
 }
 
 header h1{
-    font-size:28px;
+    font-size:26px;
 }
 
 header p{
     color:#64748b;
+    font-size:14px;
+    margin-top:4px;
 }
 
 .layout{
     display:flex;
-    height:calc(100vh - 86px);
+    height:calc(100vh - 82px);
 }
 
 .sidebar{
-    width:360px;
+    width:370px;
     background:white;
     overflow-y:auto;
     border-right:1px solid var(--border);
-    padding:20px;
+    padding:18px;
+}
+
+.search-wrap{
+    position:relative;
+    margin-bottom:16px;
+}
+
+.search-input{
+    width:100%;
+    padding:10px 36px 10px 12px;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+    font-size:14px;
+    outline:none;
+    background:#f8fafc;
+}
+
+.search-input:focus{
+    border-color:var(--primary);
+    background:#ffffff;
+    box-shadow:0 0 0 3px rgba(37,99,235,0.12);
+}
+
+.search-clear{
+    position:absolute;
+    right:8px;
+    top:50%;
+    transform:translateY(-50%);
+    border:none;
+    background:transparent;
+    color:#64748b;
+    font-size:16px;
+    cursor:pointer;
+    padding:2px 6px;
+    display:none;
+}
+
+.search-clear.visible{
+    display:block;
 }
 
 .sidebar h2{
-    margin-bottom:12px;
+    margin-bottom:10px;
+    font-size:18px;
 }
 
 .grid{
     display:grid;
     grid-template-columns:repeat(5,1fr);
     gap:8px;
-    margin-bottom:20px;
+    margin-bottom:18px;
 }
 
 .btn{
@@ -73,9 +115,10 @@ header p{
     background:#eff6ff;
     color:#1d4ed8;
     border-radius:10px;
-    padding:12px;
+    padding:11px 6px;
     cursor:pointer;
     font-weight:bold;
+    font-size:13px;
 }
 
 .btn:hover{
@@ -88,11 +131,54 @@ header p{
     color:white;
 }
 
+.empty-msg{
+    grid-column:1 / -1;
+    font-size:13px;
+    color:#64748b;
+    padding:8px 0;
+}
+
 .info{
-    margin-top:20px;
+    margin-top:12px;
     background:#f8fafc;
-    padding:12px;
-    border-radius:10px;
+    border:1px solid var(--border);
+    padding:14px;
+    border-radius:12px;
+    line-height:1.45;
+    font-size:14px;
+}
+
+.sub-list{
+    margin:8px 0 12px;
+    padding-left:18px;
+}
+
+.calles-box{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid var(--border);
+}
+
+.calles-title{
+    font-weight:700;
+    color:#1e293b;
+    margin-bottom:6px;
+}
+
+.calles-list{
+    list-style:none;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+}
+
+.calle-tag{
+    background:#ffffff;
+    border:1px solid #cbd5e1;
+    color:#334155;
+    font-size:12px;
+    padding:3px 8px;
+    border-radius:999px;
 }
 
 #map{
@@ -107,13 +193,12 @@ header p{
 
     .sidebar{
         width:100%;
-        height:320px;
+        height:340px;
         border-right:none;
         border-bottom:1px solid var(--border);
     }
 }
 
-/* Etiqueta principal del territorio / empresa */
 .etiqueta-territorio{
     background:transparent;
     border:none;
@@ -133,7 +218,6 @@ header p{
     transform:translate(-50%,-50%);
 }
 
-/* Etiquetas de subterritorios (-A, -B, -C) */
 .subterritorio-label{
     background:transparent;
     border:none;
@@ -158,12 +242,23 @@ header p{
 
 <header>
     <h1>Territorios Gran Valle</h1>
-    <p>Seleccione un territorio</p>
+    <p>Seleccione un territorio o busque por número o calle</p>
 </header>
 
 <div class="layout">
 
     <aside class="sidebar">
+
+        <div class="search-wrap">
+            <input
+                type="text"
+                id="buscador"
+                class="search-input"
+                placeholder="Buscar territorio (ej. 55) o calle (ej. Arrayanes)..."
+                autocomplete="off"
+            />
+            <button type="button" id="limpiar-busqueda" class="search-clear" title="Limpiar búsqueda">&times;</button>
+        </div>
 
         <h2>Territorios</h2>
 
@@ -174,7 +269,7 @@ header p{
         <div id="empresas" class="grid"></div>
 
         <div class="info" id="info">
-            Seleccione un territorio para visualizarlo.
+            Seleccione un territorio para visualizarlo y ver sus calles.
         </div>
 
     </aside>
@@ -197,14 +292,11 @@ L.tileLayer(
 
 map.setView([-33.325,-70.735],13);
 
-const territoriosUI =
-document.getElementById("territorios");
-
-const empresasUI =
-document.getElementById("empresas");
-
-const info =
-document.getElementById("info");
+const territoriosUI = document.getElementById("territorios");
+const empresasUI = document.getElementById("empresas");
+const info = document.getElementById("info");
+const buscador = document.getElementById("buscador");
+const limpiarBusquedaBtn = document.getElementById("limpiar-busqueda");
 
 let geojsonData;
 let capaActiva;
@@ -212,30 +304,83 @@ let marcadoresActivos = [];
 
 const grupos = {};
 const empresas = {};
+const botonesTerritorio = {};
+const botonesEmpresa = {};
 
 for(let i=1;i<=76;i++){
-
     const b=document.createElement("button");
-
     b.textContent=i;
     b.className="btn";
-
+    b.dataset.numero=String(i);
     b.onclick=()=>mostrarTerritorio(i);
-
     territoriosUI.appendChild(b);
+    botonesTerritorio[String(i)] = b;
 }
 
 ["E1","E2","E3","E4","E5"].forEach(e=>{
-
     const b=document.createElement("button");
-
     b.textContent=e;
     b.className="btn";
-
+    b.dataset.empresa=e;
     b.onclick=()=>mostrarEmpresa(e);
-
     empresasUI.appendChild(b);
+    botonesEmpresa[e] = b;
+});
 
+function normalizarTexto(txt){
+    return (txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+}
+
+function aplicarFiltro(){
+    const q = normalizarTexto(buscador.value.trim());
+    limpiarBusquedaBtn.classList.toggle("visible", q.length > 0);
+
+    let visiblesTerr = 0;
+    for(let i=1;i<=76;i++){
+        const key = String(i);
+        const btn = botonesTerritorio[key];
+        const features = grupos[key] || [];
+
+        const coincideNumero = !q || key.includes(q) || normalizarTexto("territorio " + key).includes(q);
+        const coincideSub = features.some(f => normalizarTexto(f.properties.name).includes(q));
+        const coincideCalle = features.some(f =>
+            (f.properties.calles || []).some(c => normalizarTexto(c).includes(q))
+        );
+
+        const mostrar = !q || coincideNumero || coincideSub || coincideCalle;
+        btn.style.display = mostrar ? "" : "none";
+        if(mostrar) visiblesTerr++;
+    }
+
+    let msgEmptyTerr = territoriosUI.querySelector(".empty-msg");
+    if(visiblesTerr === 0){
+        if(!msgEmptyTerr){
+            msgEmptyTerr = document.createElement("div");
+            msgEmptyTerr.className = "empty-msg";
+            msgEmptyTerr.textContent = "Sin territorios coincidentes.";
+            territoriosUI.appendChild(msgEmptyTerr);
+        }
+    }else if(msgEmptyTerr){
+        msgEmptyTerr.remove();
+    }
+
+    ["E1","E2","E3","E4","E5"].forEach(e=>{
+        const btn = botonesEmpresa[e];
+        const feat = empresas[e];
+        const coincideCod = !q || normalizarTexto(e).includes(q) || normalizarTexto("zona " + e).includes(q);
+        const coincideCalle = feat && (feat.properties.calles || []).some(c => normalizarTexto(c).includes(q));
+        btn.style.display = (!q || coincideCod || coincideCalle) ? "" : "none";
+    });
+}
+
+buscador.addEventListener("input", aplicarFiltro);
+limpiarBusquedaBtn.addEventListener("click", ()=>{
+    buscador.value = "";
+    aplicarFiltro();
+    buscador.focus();
 });
 
 fetch("territorios.geojson")
@@ -251,28 +396,34 @@ fetch("territorios.geojson")
         const m1 = nombre.match(/^Territorio\s+(\d+)/i);
 
         if(m1){
-
             const numero = m1[1];
-
             if(!grupos[numero]){
-
                 grupos[numero] = [];
-
             }
-
             grupos[numero].push(f);
         }
 
         const m2 = nombre.match(/Zona\s+(E\d+)/i);
 
         if(m2){
-
             empresas[m2[1]] = f;
         }
 
     });
 
+    aplicarFiltro();
+
 });
+
+function marcarBotonActivo(tipo, valor){
+    Object.values(botonesTerritorio).forEach(b => b.classList.remove("active"));
+    Object.values(botonesEmpresa).forEach(b => b.classList.remove("active"));
+    if(tipo === "territorio" && botonesTerritorio[String(valor)]){
+        botonesTerritorio[String(valor)].classList.add("active");
+    }else if(tipo === "empresa" && botonesEmpresa[valor]){
+        botonesEmpresa[valor].classList.add("active");
+    }
+}
 
 function limpiarCapa(){
 
@@ -384,9 +535,18 @@ function obtenerCentroVisual(feature, fallbackLatLng){
     return mejor;
 }
 
+function renderCallesHtml(calles){
+    if(!Array.isArray(calles) || calles.length === 0){
+        return `<div class="calles-box"><div class="calles-title">Calles cercanas</div><span class="calles-list" style="color:#64748b;font-size:12px;">Sin calles registradas en el tramo exportado.</span></div>`;
+    }
+    const items = calles.map(c => `<li class="calle-tag">${c}</li>`).join("");
+    return `<div class="calles-box"><div class="calles-title">Calles y pasajes (${calles.length})</div><ul class="calles-list">${items}</ul></div>`;
+}
+
 function mostrarTerritorio(numero){
 
     limpiarCapa();
+    marcarBotonActivo("territorio", numero);
 
     const datos = grupos[numero];
     if(!datos) return;
@@ -439,20 +599,34 @@ function mostrarTerritorio(numero){
         f.properties.name.replace(/^Territorio\s+/i, '')
     );
 
-    const sector = datos[0].properties.description;
+    const sector = datos[0].properties.description || "";
+
+    const callesUnicas = [];
+    const vistas = new Set();
+    datos.forEach(f => {
+        (f.properties.calles || []).forEach(c => {
+            const k = normalizarTexto(c);
+            if(!vistas.has(k)){
+                vistas.add(k);
+                callesUnicas.push(c);
+            }
+        });
+    });
 
     info.innerHTML = `
         <strong>Territorio ${numero}</strong>
-        <br><br>
-        <strong>${sector}</strong>
-        <br><br>
-        ${nombres.join('<br>')}
+        <div>${sector}</div>
+        <ul class="sub-list">
+            ${nombres.map(n => `<li>Subsector ${n}</li>`).join("")}
+        </ul>
+        ${renderCallesHtml(callesUnicas)}
     `;
 }
 
 function mostrarEmpresa(codigo){
 
     limpiarCapa();
+    marcarBotonActivo("empresa", codigo);
 
     const dato = empresas[codigo];
     if(!dato) return;
@@ -490,9 +664,13 @@ function mostrarEmpresa(codigo){
 
     marcadoresActivos.push(marker);
 
-    info.innerHTML =
-        "<strong>"+codigo+
-        "</strong><br>Zona de Empresas";
+    const calles = dato.properties.calles || [];
+
+    info.innerHTML = `
+        <strong>${codigo}</strong>
+        <div>Zona de Empresas</div>
+        ${renderCallesHtml(calles)}
+    `;
 }
 
 </script>
