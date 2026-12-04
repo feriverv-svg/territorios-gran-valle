@@ -752,29 +752,87 @@
       }
     }
 
-        const MESES_CL = [
+    const MESES_CL = [
       "enero", "febrero", "marzo", "abril", "mayo", "junio",
       "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
     ];
+    const DIAS_CL = [
+      "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"
+    ];
 
-    function formatearFechaCL(fechaIso, diaTexto = "") {
-      if (!fechaIso) return diaTexto || "";
-      const partes = fechaIso.split("-");
-      if (partes.length !== 3) return diaTexto ? `${diaTexto} · ${fechaIso}` : fechaIso;
+    function normalizarFechaISO(rawFecha) {
+      if (!rawFecha) return "";
+      const s = String(rawFecha).trim();
+      // Ya viene como AAAA-MM-DD
+      const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (mIso) return `${mIso[1]}-${mIso[2]}-${mIso[3]}`;
+      // Viene como DD-MM-AAAA o DD/MM/AAAA
+      const mLat = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+      if (mLat) return `${mLat[3]}-${mLat[2]}-${mLat[1]}`;
+      // Viene como string Date JS (ej. "Tue Dec 01 2026 00:00:00 GMT-0300...")
+      const d = new Date(s);
+      if (!isNaN(d.getTime()) && d.getFullYear() > 1950) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+      return s;
+    }
+
+    function normalizarHoraHHMM(rawHora) {
+      if (!rawHora) return "";
+      const s = String(rawHora).trim();
+      // Ya viene como HH:MM o H:MM
+      const mHm = s.match(/^(\d{1,2}):(\d{2})/);
+      if (mHm) {
+        return `${String(parseInt(mHm[1], 10)).padStart(2, "0")}:${mHm[2]}`;
+      }
+      // Viene como string Date JS (ej. "Sat Dec 30 1899 19:45:00 GMT-0442...")
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        if (!(hh === "00" && mm === "00" && s.includes("1899"))) {
+          return `${hh}:${mm}`;
+        }
+      }
+      return s;
+    }
+
+    function formatearFechaCL(rawFecha, diaTexto = "") {
+      const iso = normalizarFechaISO(rawFecha);
+      const partes = iso.split("-");
+      if (partes.length !== 3) return diaTexto ? `${diaTexto} · ${rawFecha}` : String(rawFecha || "");
       const anio = parseInt(partes[0], 10);
       const mesIdx = parseInt(partes[1], 10) - 1;
       const diaNum = parseInt(partes[2], 10);
+      const dObj = new Date(anio, mesIdx, diaNum);
+      const diaNombre = (diaTexto && !diaTexto.includes("Dec") && !diaTexto.includes("GMT"))
+        ? diaTexto
+        : (DIAS_CL[dObj.getDay()] || "");
       const mesNombre = MESES_CL[mesIdx] || partes[1];
       const fechaLegible = `${diaNum} de ${mesNombre} de ${anio}`;
-      return diaTexto ? `${diaTexto}, ${fechaLegible}` : fechaLegible;
+      return diaNombre ? `${diaNombre}, ${fechaLegible}` : fechaLegible;
     }
 
     function renderPrograma() {
       const cont = document.getElementById("lista-programa");
       const soloMias = document.getElementById("filtro-mis-salidas").checked;
-      const nombreCap = (capitanActual && capitanActual.nombre || "").toLowerCase();
+      const nombreCap = ((capitanActual && capitanActual.nombre) || "").toLowerCase();
 
-      const filtrado = programaData.filter(s => {
+      const normalizadas = programaData.map(s => {
+        const fechaIso = normalizarFechaISO(s.fecha);
+        const horaHm = normalizarHoraHHMM(s.hora);
+        return {
+          ...s,
+          _fechaIso: fechaIso,
+          _horaHm: horaHm,
+          _fechaCl: formatearFechaCL(fechaIso, s.dia)
+        };
+      });
+
+      const filtrado = normalizadas.filter(s => {
         if (!soloMias || !nombreCap) return true;
         return (s.capitan || "").toLowerCase().includes(nombreCap.split(" ")[0]);
       });
@@ -784,35 +842,65 @@
         return;
       }
 
-      cont.innerHTML = filtrado.map(s => {
-        const esTerr = (s.es_territorio !== false) && Boolean(s.territorios);
-        const badgeClass = esTerr ? "badge-blue" : "badge-warn";
-        const fechaCl = formatearFechaCL(s.fecha, s.dia);
-        const encabezado = s.hora ? `${fechaCl} · ${s.hora}` : fechaCl;
+      // Agrupar por día (fechaIso)
+      const porDia = new Map();
+      filtrado.forEach(item => {
+        const key = item._fechaIso || item._fechaCl || "Sin fecha";
+        if (!porDia.has(key)) {
+          porDia.set(key, {
+            fechaIso: item._fechaIso,
+            tituloDia: item._fechaCl || key,
+            slots: []
+          });
+        }
+        porDia.get(key).slots.push(item);
+      });
+
+      const bloquesHtml = Array.from(porDia.values()).map(diaGrupo => {
+        diaGrupo.slots.sort((a, b) => (a._horaHm || "99:99").localeCompare(b._horaHm || "99:99"));
+
+        const filasHtml = diaGrupo.slots.map(s => {
+          const esTerr = (s.es_territorio !== false) && Boolean(s.territorios);
+          const badgeClass = esTerr ? "badge-blue" : "badge-warn";
+          const etiquetaTipo = s.grupos || (esTerr ? "Salida" : "Aviso");
+          const horaTxt = s._horaHm ? `<strong>${s._horaHm}</strong>` : `<strong>Aviso</strong>`;
+
+          return `
+            <div style="border-top:1px solid #e2e8f0;padding-top:9px;margin-top:9px;">
+              <div class="salida-top" style="margin-bottom:4px;">
+                <div>${horaTxt}${s.lugar ? ` · <span>${s.lugar}</span>` : ""}</div>
+                <span class="badge ${badgeClass}">${etiquetaTipo}</span>
+              </div>
+              <div class="salida-meta" style="font-size:12.5px;">
+                ${s.familia ? `<div><strong>Familia:</strong> ${s.familia}</div>` : ""}
+                ${s.territorios ? `<div><strong>Territorios:</strong> ${s.territorios}</div>` : ""}
+                ${s.capitan ? `<div><strong>Capitán:</strong> ${s.capitan}</div>` : ""}
+              </div>
+              ${esTerr ? `
+              <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="chip-btn" onclick="prepararDesdePrograma('${diaGrupo.fechaIso}', '${(s.territorios || "").replace(/'/g, "")}')">
+                  Reportar salida
+                </button>
+                <a class="chip-btn" style="text-decoration:none;" href="index.html?territorios=${encodeURIComponent(s.territorios || "")}">
+                  Ver en mapa
+                </a>
+              </div>` : ""}
+            </div>
+          `;
+        }).join("");
+
         return `
-        <div class="salida-card">
-          <div class="salida-top">
-            <strong>${encabezado}</strong>
-            <span class="badge ${badgeClass}">${s.grupos || (esTerr ? "Salida" : "Aviso")}</span>
+          <div class="salida-card" style="padding:13px 14px;">
+            <div style="font-size:14px;font-weight:700;color:#1e3a8a;">${diaGrupo.tituloDia}</div>
+            ${filasHtml}
           </div>
-          <div class="salida-meta">
-            ${s.lugar ? `<div><strong>Lugar:</strong> ${s.lugar}</div>` : ""}
-            ${s.familia ? `<div><strong>Familia:</strong> ${s.familia}</div>` : ""}
-            ${s.territorios ? `<div><strong>Territorios:</strong> ${s.territorios}</div>` : ""}
-            ${s.capitan ? `<div><strong>Capitán:</strong> ${s.capitan}</div>` : ""}
-          </div>
-          ${esTerr ? `
-          <div style="margin-top:8px;">
-            <button class="chip-btn" onclick="prepararDesdePrograma('${s.fecha}', '${(s.territorios || "").replace(/'/g, "")}')">
-              Reportar esta salida
-            </button>
-          </div>` : ""}
-        </div>
-      `;
+        `;
       }).join("");
+
+      cont.innerHTML = bloquesHtml;
     }
 
-    function prepararDesdePrograma(fecha, territoriosStr) {
+        function prepararDesdePrograma(fecha, territoriosStr) {
       if (fecha) document.getElementById("fecha-salida").value = fecha;
       if (territoriosStr) {
         const primerNum = territoriosStr.split(",")[0].trim();
