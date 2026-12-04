@@ -664,16 +664,24 @@
       const checked = all.filter(c => c.checked);
       document.getElementById("conteo-calles").textContent = `${checked.length}/${all.length}`;
       if (all.length > 0 && checked.length === all.length) {
-        setEstadoSalida("Completa");
+        setEstadoSalida("Completa", false);
       } else {
-        setEstadoSalida("Parcial");
+        setEstadoSalida("Parcial", false);
       }
     }
 
-    function setEstadoSalida(val) {
+    function setEstadoSalida(val, syncCheckboxes = true) {
       estadoSalida = val;
       document.getElementById("opt-parcial").className = "radio-card" + (val === "Parcial" ? " active-parcial" : "");
       document.getElementById("opt-completa").className = "radio-card" + (val === "Completa" ? " active-completa" : "");
+      if (syncCheckboxes && val === "Completa") {
+        document.querySelectorAll('#street-list input[type="checkbox"]').forEach(cb => {
+          cb.checked = true;
+          cb.closest(".street-item").classList.add("checked");
+        });
+        const total = document.querySelectorAll('#street-list input[type="checkbox"]').length;
+        document.getElementById("conteo-calles").textContent = `${total}/${total}`;
+      }
     }
 
     function extraerTerritorioBase(subsector) {
@@ -694,8 +702,12 @@
       const notas = document.getElementById("notas-salida").value.trim();
 
       const all = Array.from(document.querySelectorAll('#street-list input[type="checkbox"]'));
-      const callesRecorridas = all.filter(c => c.checked).map(c => c.value);
-      const callesPendientes = all.filter(c => !c.checked).map(c => c.value);
+      const callesRecorridas = estadoSalida === "Completa"
+        ? all.map(c => c.value)
+        : all.filter(c => c.checked).map(c => c.value);
+      const callesPendientes = estadoSalida === "Completa"
+        ? []
+        : all.filter(c => !c.checked).map(c => c.value);
 
       const btn = document.getElementById("btn-enviar");
       const msgEl = document.getElementById("reporte-msg");
