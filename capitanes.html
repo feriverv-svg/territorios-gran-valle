@@ -763,13 +763,10 @@
     function normalizarFechaISO(rawFecha) {
       if (!rawFecha) return "";
       const s = String(rawFecha).trim();
-      // Ya viene como AAAA-MM-DD
       const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (mIso) return `${mIso[1]}-${mIso[2]}-${mIso[3]}`;
-      // Viene como DD-MM-AAAA o DD/MM/AAAA
       const mLat = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
       if (mLat) return `${mLat[3]}-${mLat[2]}-${mLat[1]}`;
-      // Viene como string Date JS (ej. "Tue Dec 01 2026 00:00:00 GMT-0300...")
       const d = new Date(s);
       if (!isNaN(d.getTime()) && d.getFullYear() > 1950) {
         const y = d.getFullYear();
@@ -783,16 +780,10 @@
     function normalizarHoraHHMM(rawHora) {
       if (!rawHora) return "";
       const s = String(rawHora).trim();
-      // Ya viene como HH:MM o H:MM
-      const mHm = s.match(/^(\d{1,2}):(\d{2})/);
-      if (mHm) {
-        return `${String(parseInt(mHm[1], 10)).padStart(2, "0")}:${mHm[2]}`;
-      }
-      // Viene como string Date JS (ej. "Sat Dec 30 1899 19:45:00 GMT-0442...")
-      const d = new Date(s);
-      if (!isNaN(d.getTime())) {
-        const hh = String(d.getHours()).padStart(2, "0");
-        const mm = String(d.getMinutes()).padStart(2, "0");
+      const mAny = s.match(/(?:^|\s)(\d{1,2}):(\d{2})(?::\d{2})?/);
+      if (mAny) {
+        const hh = String(parseInt(mAny[1], 10)).padStart(2, "0");
+        const mm = mAny[2];
         if (!(hh === "00" && mm === "00" && s.includes("1899"))) {
           return `${hh}:${mm}`;
         }
@@ -821,6 +812,8 @@
       const soloMias = document.getElementById("filtro-mis-salidas").checked;
       const nombreCap = ((capitanActual && capitanActual.nombre) || "").toLowerCase();
 
+      // El programa nunca se filtra por el grupo del capitán: siempre se muestra completo
+      // para cualquier capitán que ingrese (salvo que marque explícitamente "Solo mis salidas").
       const normalizadas = programaData.map(s => {
         const fechaIso = normalizarFechaISO(s.fecha);
         const horaHm = normalizarHoraHHMM(s.hora);
@@ -842,7 +835,6 @@
         return;
       }
 
-      // Agrupar por día (fechaIso)
       const porDia = new Map();
       filtrado.forEach(item => {
         const key = item._fechaIso || item._fechaCl || "Sin fecha";
@@ -900,7 +892,7 @@
       cont.innerHTML = bloquesHtml;
     }
 
-        function prepararDesdePrograma(fecha, territoriosStr) {
+    function prepararDesdePrograma(fecha, territoriosStr) {
       if (fecha) document.getElementById("fecha-salida").value = fecha;
       if (territoriosStr) {
         const primerNum = territoriosStr.split(",")[0].trim();
