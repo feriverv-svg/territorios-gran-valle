@@ -767,24 +767,31 @@
         return;
       }
 
-      cont.innerHTML = filtrado.map(s => `
+      cont.innerHTML = filtrado.map(s => {
+        const esTerr = (s.es_territorio !== false) && Boolean(s.territorios);
+        const badgeClass = esTerr ? "badge-blue" : "badge-warn";
+        const tituloHora = s.hora ? `${s.dia} ${s.fecha} · ${s.hora}` : `${s.dia} ${s.fecha}`;
+        return `
         <div class="salida-card">
           <div class="salida-top">
-            <strong>${s.dia} ${s.fecha} · ${s.hora}</strong>
-            <span class="badge badge-blue">${s.grupos || "Salida"}</span>
+            <strong>${tituloHora}</strong>
+            <span class="badge ${badgeClass}">${s.grupos || (esTerr ? "Salida" : "Aviso")}</span>
           </div>
           <div class="salida-meta">
-            <div><strong>Lugar:</strong> ${s.lugar || "Por confirmar"}</div>
-            <div><strong>Capitán:</strong> ${s.capitan || "Por asignar"}</div>
-            <div><strong>Territorios:</strong> ${s.territorios || "Según disponibilidad"}</div>
+            ${s.lugar ? `<div><strong>Punto / Lugar:</strong> ${s.lugar}</div>` : ""}
+            ${s.familia ? `<div><strong>Familia:</strong> ${s.familia}</div>` : ""}
+            ${s.capitan ? `<div><strong>Capitán:</strong> ${s.capitan}</div>` : ""}
+            ${s.territorios ? `<div><strong>Territorios:</strong> ${s.territorios}</div>` : ""}
           </div>
+          ${esTerr ? `
           <div style="margin-top:8px;">
             <button class="chip-btn" onclick="prepararDesdePrograma('${s.fecha}', '${(s.territorios || "").replace(/'/g, "")}')">
               Reportar esta salida
             </button>
-          </div>
+          </div>` : `<div style="margin-top:6px;font-size:11px;color:#64748b;">No requiere registro de territorio.</div>`}
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function prepararDesdePrograma(fecha, territoriosStr) {
