@@ -484,12 +484,15 @@
       }
     }
 
+    let programaJsonLocal = [];
+
     async function cargarProgramaFallback() {
       try {
-        const res = await fetch("programa.json");
+        const res = await fetch(`programa.json?v=${Date.now()}`);
         const data = await res.json();
         if (data && Array.isArray(data.salidas)) {
-          programaData = data.salidas;
+          programaJsonLocal = data.salidas;
+          programaData = programaJsonLocal;
         }
       } catch (e) {
         // Ignorar si no existe programa.json local
@@ -542,8 +545,15 @@
 
         capitanActual = data.capitan;
         localStorage.setItem("gv_capitan_email", capitanActual.email);
+        // Usar data.programa de Google Sheets si ya tiene la estructura completa (con familia/71 filas);
+        // si Apps Script aún apunta a una hoja anterior de 8 filas, mantener programa.json completo.
         if (Array.isArray(data.programa) && data.programa.length > 0) {
-          programaData = data.programa;
+          const tieneEsquemaNuevo = data.programa.some(r => r.familia || r.es_territorio !== undefined) || data.programa.length >= 20;
+          if (tieneEsquemaNuevo || programaJsonLocal.length === 0) {
+            programaData = data.programa;
+          } else {
+            programaData = programaJsonLocal;
+          }
         }
         estadosData = data.estados || {};
 
